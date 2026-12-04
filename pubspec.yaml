@@ -1,6 +1,6 @@
 name: system_proxy
-description: A Flutter Plugin to get system plugin. Use to set dart HttpClient proxy for grabing requests.
-version: 0.1.0
+description: A Flutter plugin that reads system proxy settings on Android, iOS, and Windows for use with Dart HTTP clients.
+version: 0.2.0
 homepage: https://github.com/kaivean/system_proxy
 
 environment:
