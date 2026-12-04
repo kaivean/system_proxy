@@ -1,0 +1,48 @@
+name: Publish to pub.dev
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pub-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-tag:
+    name: Verify release tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a matching version on master
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+)[[:space:]]*$/\1/p' pubspec.yaml)
+          if [[ -z "$version" || "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The release tag must match the version in pubspec.yaml."
+            exit 1
+          fi
+          git fetch --no-tags origin refs/heads/master
+          if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+            echo "::error::The release tag must reference a commit on master."
+            exit 1
+          fi
+
+  publish:
+    name: Publish package
+    needs: verify-tag
+    permissions:
+      contents: read
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      use-flutter: true
