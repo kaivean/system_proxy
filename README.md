@@ -13,7 +13,7 @@ Please add the plugin to `pubspec.yaml`.
 
 ### Caution
 
-It's useful for Android >= 23 .
+Requires Android 7.0 (API 24) or later.
 
 ### Usage
 

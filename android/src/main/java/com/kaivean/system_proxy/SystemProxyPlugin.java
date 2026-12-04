@@ -11,7 +11,6 @@ import java.util.Map;
 import android.net.ProxyInfo;
 
 import android.net.ConnectivityManager;
-import android.os.Build;
 import android.content.Context;
 
 import androidx.annotation.NonNull;
@@ -43,16 +42,14 @@ public class SystemProxyPlugin implements FlutterPlugin, MethodCallHandler {
   }
 
   private void getNetworkType(ConnectivityManager manager,  Result result) {
-    if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-      ProxyInfo defaultProxy = manager.getDefaultProxy();
+    ProxyInfo defaultProxy = manager.getDefaultProxy();
 
-      if (defaultProxy != null) {
-        Map<String, String> map = new HashMap<>();
-        map.put("host", defaultProxy.getHost());
-        map.put("port", Integer.toString(defaultProxy.getPort()));
-        result.success(map);
-        return;
-      }
+    if (defaultProxy != null) {
+      Map<String, String> map = new HashMap<>();
+      map.put("host", defaultProxy.getHost());
+      map.put("port", Integer.toString(defaultProxy.getPort()));
+      result.success(map);
+      return;
     }
     result.success(null);
   }
