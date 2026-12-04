@@ -1,5 +1,6 @@
+import CFNetwork
 import Flutter
-import UIKit
+import Foundation
 
 public class SystemProxyPlugin: NSObject, FlutterPlugin {
   public static func register(with registrar: FlutterPluginRegistrar) {
@@ -9,10 +10,12 @@ public class SystemProxyPlugin: NSObject, FlutterPlugin {
   }
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-    if (call.method == "getProxySettings") {
-      let systemProxySettings = CFNetworkCopySystemProxySettings()?.takeUnretainedValue() ?? [:] as CFDictionary
-      result(systemProxySettings as NSDictionary);
-      return;
+    guard call.method == "getProxySettings" else {
+      result(FlutterMethodNotImplemented)
+      return
     }
+
+    let settings = CFNetworkCopySystemProxySettings()?.takeRetainedValue()
+    result(settings.map { $0 as NSDictionary } ?? NSDictionary())
   }
 }

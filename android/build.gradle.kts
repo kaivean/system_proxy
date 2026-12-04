@@ -8,7 +8,8 @@ buildscript {
     }
 
     dependencies {
-        classpath("com.android.tools.build:gradle:9.5.3")
+        // Fallback for the oldest supported Flutter template. The host owns its toolchain.
+        classpath("com.android.tools.build:gradle:8.11.1")
     }
 }
 
@@ -26,7 +27,7 @@ plugins {
 android {
     namespace = "com.kaivean.system_proxy"
 
-    compileSdk = 37
+    compileSdk = 36
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

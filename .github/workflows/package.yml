@@ -1,0 +1,96 @@
+name: Package checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.50.1'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter test
+        working-directory: example
+      - run: flutter pub publish --dry-run
+
+  native-build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iOS SwiftPM
+            os: macos-latest
+            platform: ios
+            swiftpm: 'true'
+          - name: iOS CocoaPods
+            os: macos-latest
+            platform: ios
+            swiftpm: 'false'
+          - name: Windows
+            os: windows-latest
+            platform: windows
+    defaults:
+      run:
+        shell: bash
+    env:
+      SMOKE_PLATFORM: ${{ matrix.platform }}
+      SMOKE_SWIFTPM: ${{ matrix.swiftpm }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Configure native dependencies
+        if: matrix.platform == 'ios'
+        run: |
+          if [ "$SMOKE_SWIFTPM" = true ]; then
+            flutter config --enable-swift-package-manager
+          else
+            pod --version
+            flutter config --no-enable-swift-package-manager
+          fi
+      - name: Build a fresh host with the plugin
+        run: |
+          flutter create --no-pub --platforms="$SMOKE_PLATFORM" --project-name system_proxy_smoke smoke_app
+          cd smoke_app
+          python - <<'PY'
+          from pathlib import Path
+          pubspec = Path("pubspec.yaml")
+          contents = pubspec.read_text(encoding="utf-8")
+          assert "\ndependencies:\n" in contents
+          pubspec.write_text(
+              contents.replace("\ndependencies:\n", "\ndependencies:\n  system_proxy:\n    path: ..\n", 1),
+              encoding="utf-8",
+          )
+          PY
+          flutter pub get
+          if [ "$SMOKE_PLATFORM" = ios ]; then
+            flutter build ios --simulator --debug
+          else
+            flutter build windows --debug
+          fi

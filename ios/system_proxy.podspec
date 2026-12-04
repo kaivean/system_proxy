@@ -1,19 +1,13 @@
-#
-# To learn more about a Podspec see http://guides.cocoapods.org/syntax/podspec.html
-#
 Pod::Spec.new do |s|
-  s.name             = 'system_proxy'
-  s.version          = '0.0.1'
-  s.summary          = 'A new flutter plugin project.'
-  s.description      = <<-DESC
-A new flutter plugin project.
-                       DESC
-  s.homepage         = 'http://example.com'
-  s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Your Company' => 'email@example.com' }
-  s.source           = { :path => '.' }
-  s.source_files = 'system_proxy/Sources/system_proxy/**/*.swift'
+  s.name              = 'system_proxy'
+  s.version           = '0.2.0'
+  s.summary           = 'Read the system proxy settings from a Flutter app.'
+  s.homepage          = 'https://github.com/kaivean/system_proxy'
+  s.license           = { :file => '../LICENSE' }
+  s.author            = 'kaivean'
+  s.source            = { :path => '.' }
+  s.source_files      = 'system_proxy/Sources/system_proxy/**/*.swift'
   s.dependency 'Flutter'
-
-  s.ios.deployment_target = '8.0'
+  s.ios.deployment_target = '13.0'
+  s.swift_version     = '5.0'
 end
