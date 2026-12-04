@@ -1,10 +1,10 @@
 import Flutter
 import UIKit
 
-public class SwiftSystemProxyPlugin: NSObject, FlutterPlugin {
+public class SystemProxyPlugin: NSObject, FlutterPlugin {
   public static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(name: "system_proxy", binaryMessenger: registrar.messenger())
-    let instance = SwiftSystemProxyPlugin()
+    let instance = SystemProxyPlugin()
     registrar.addMethodCallDelegate(instance, channel: channel)
   }
 
