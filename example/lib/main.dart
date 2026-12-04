@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:system_proxy/system_proxy.dart';
 
 void main() => runApp(const MyApp());
@@ -46,10 +46,18 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-        appBar: AppBar(title: const Text('System proxy example')),
-        body: Center(child: Text(_proxyStatus)),
+    return WidgetsApp(
+      color: const Color(0xFF202124),
+      title: 'System proxy example',
+      builder: (context, child) => ColoredBox(
+        color: const Color(0xFFFFFFFF),
+        child: Center(
+          child: Text(
+            _proxyStatus,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFF202124), fontSize: 16),
+          ),
+        ),
       ),
     );
   }
